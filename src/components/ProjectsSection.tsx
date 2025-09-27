@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { LazyImage } from './LazyImage';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { ExternalLink, Github } from 'lucide-react';
 
 interface Project {
@@ -74,69 +76,53 @@ const projects: Project[] = [
 ];
 
 export const ProjectsSection = () => {
-  const [isVisible, setIsVisible] = useState(false);
+  const { isVisible, elementRef } = useIntersectionObserver({ threshold: 0.1, triggerOnce: true });
   const [hoveredProject, setHoveredProject] = useState<string | null>(null);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
 
   const featuredProjects = projects.filter(p => p.featured);
   const otherProjects = projects.filter(p => !p.featured);
 
   return (
-    <section id="projects" ref={sectionRef} className="py-32 px-6">
+    <section id="projects" ref={elementRef} className="py-16 md:py-32 px-4 md:px-6" aria-labelledby="projects-heading">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className={`text-center mb-20 transition-all duration-1000 ${
+        <div className={`text-center mb-12 md:mb-20 transition-all duration-1000 ease-out ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}>
-          <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 gradient-text">
+          <h2 id="projects-heading" className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-4 md:mb-6 gradient-text">
             Featured Work
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             A selection of projects that showcase my expertise in design, development, 
             and creative problem-solving.
           </p>
         </div>
 
         {/* Featured Projects Grid */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-16">
+        <div className="grid lg:grid-cols-2 gap-6 md:gap-8 mb-12 md:mb-16">
           {featuredProjects.map((project, index) => (
             <Card
               key={project.id}
-              className={`interactive-card group relative overflow-hidden bg-card border-border/50 hover:border-primary/50 transition-all duration-500 ${
+              className={`interactive-card group relative overflow-hidden bg-card border-border/50 hover:border-primary/50 transition-all duration-500 ease-out focus-within:border-primary/50 focus-within:shadow-glow ${
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
               style={{ transitionDelay: `${index * 200}ms` }}
               onMouseEnter={() => setHoveredProject(project.id)}
               onMouseLeave={() => setHoveredProject(null)}
+              role="article"
+              aria-label={`Project: ${project.title}`}
             >
               {/* Project Image */}
-              <div className="relative h-64 overflow-hidden">
-                <img
+              <div className="relative h-48 md:h-64 overflow-hidden">
+                <LazyImage
                   src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  alt={`Screenshot of ${project.title} project showcasing ${project.description.split('.')[0].toLowerCase()}`}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 
                 {/* Hover Actions */}
-                <div className={`absolute inset-0 flex items-center justify-center gap-4 transition-all duration-500 ${
+                <div className={`absolute inset-0 flex items-center justify-center gap-4 transition-all duration-500 ease-out ${
                   hoveredProject === project.id ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
                 }`}>
                   {project.liveUrl && (
@@ -144,9 +130,10 @@ export const ProjectsSection = () => {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-primary text-primary-foreground p-3 rounded-full hover:bg-primary/90 transition-colors"
+                      className="bg-primary text-primary-foreground p-3 rounded-full hover:bg-primary/90 hover:scale-110 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                      aria-label={`View live ${project.title} project`}
                     >
-                      <ExternalLink className="h-5 w-5" />
+                      <ExternalLink className="h-5 w-5" aria-hidden="true" />
                     </a>
                   )}
                   {project.githubUrl && (
@@ -154,20 +141,21 @@ export const ProjectsSection = () => {
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-secondary text-secondary-foreground p-3 rounded-full hover:bg-secondary/90 transition-colors"
+                      className="bg-secondary text-secondary-foreground p-3 rounded-full hover:bg-secondary/90 hover:scale-110 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-background"
+                      aria-label={`View ${project.title} source code on GitHub`}
                     >
-                      <Github className="h-5 w-5" />
+                      <Github className="h-5 w-5" aria-hidden="true" />
                     </a>
                   )}
                 </div>
               </div>
 
               {/* Project Content */}
-              <div className="p-6">
-                <h3 className="text-2xl font-display font-bold mb-3 text-foreground group-hover:text-primary transition-colors">
+              <div className="p-4 md:p-6">
+                <h3 className="text-xl md:text-2xl font-display font-bold mb-2 md:mb-3 text-foreground group-hover:text-primary transition-colors duration-300">
                   {project.title}
                 </h3>
-                <p className="text-muted-foreground mb-4 leading-relaxed">
+                <p className="text-sm md:text-base text-muted-foreground mb-3 md:mb-4 leading-relaxed">
                   {project.description}
                 </p>
                 
@@ -177,7 +165,7 @@ export const ProjectsSection = () => {
                     <Badge
                       key={tag}
                       variant="secondary"
-                      className="bg-secondary/50 text-secondary-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+                      className="bg-secondary/50 text-secondary-foreground hover:bg-primary hover:text-primary-foreground hover:scale-105 transition-all duration-300 text-xs md:text-sm"
                     >
                       {tag}
                     </Badge>
@@ -189,10 +177,10 @@ export const ProjectsSection = () => {
         </div>
 
         {/* Other Projects */}
-        <div className={`transition-all duration-1000 delay-500 ${
+        <div className={`transition-all duration-1000 ease-out delay-500 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}>
-          <h3 className="text-3xl font-display font-bold mb-8 text-center">
+          <h3 className="text-2xl md:text-3xl font-display font-bold mb-6 md:mb-8 text-center">
             More Projects
           </h3>
           

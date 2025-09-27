@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
+import { LazyImage } from './LazyImage';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { Star, Quote } from 'lucide-react';
 
 interface Testimonial {
@@ -70,78 +72,60 @@ const achievements = [
 ];
 
 export const TestimonialsSection = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  const { isVisible, elementRef } = useIntersectionObserver({ threshold: 0.1, triggerOnce: true });
 
   return (
-    <section ref={sectionRef} className="py-32 px-6">
+    <section ref={elementRef} className="py-16 md:py-32 px-4 md:px-6" aria-labelledby="testimonials-heading">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className={`text-center mb-20 transition-all duration-1000 ${
+        <div className={`text-center mb-12 md:mb-20 transition-all duration-1000 ease-out ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}>
-          <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 gradient-text">
+          <h2 id="testimonials-heading" className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-4 md:mb-6 gradient-text">
             What People Say
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Trusted by startups, agencies, and enterprises to deliver exceptional digital experiences
           </p>
         </div>
 
         {/* Testimonials Grid */}
-        <div className="grid lg:grid-cols-3 gap-8 mb-20">
+        <div className="grid lg:grid-cols-3 gap-6 md:gap-8 mb-12 md:mb-20">
           {testimonials.map((testimonial, index) => (
             <Card
               key={testimonial.id}
-              className={`relative p-8 bg-card border-border/50 hover:border-primary/50 transition-all duration-700 hover:shadow-glow ${
+              className={`relative p-6 md:p-8 bg-card border-border/50 hover:border-primary/50 hover:shadow-glow focus-within:border-primary/50 focus-within:shadow-glow transition-all duration-700 ease-out group ${
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
               style={{ transitionDelay: `${index * 200}ms` }}
             >
               {/* Quote Icon */}
-              <div className="absolute top-6 right-6 opacity-20">
-                <Quote className="h-8 w-8 text-primary" />
+              <div className="absolute top-4 md:top-6 right-4 md:right-6 opacity-20 group-hover:opacity-30 transition-opacity duration-300">
+                <Quote className="h-6 md:h-8 w-6 md:w-8 text-primary" aria-hidden="true" />
               </div>
 
               {/* Rating */}
-              <div className="flex items-center gap-1 mb-6">
+              <div className="flex items-center gap-1 mb-4 md:mb-6" role="img" aria-label={`${testimonial.rating} out of 5 stars`}>
                 {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-primary text-primary" />
+                  <Star key={i} className="h-3 md:h-4 w-3 md:w-4 fill-primary text-primary group-hover:scale-110 transition-transform duration-300" style={{ transitionDelay: `${i * 50}ms` }} />
                 ))}
               </div>
 
               {/* Content */}
-              <blockquote className="text-foreground text-lg leading-relaxed mb-6 font-medium">
+              <blockquote className="text-foreground text-base md:text-lg leading-relaxed mb-4 md:mb-6 font-medium">
                 "{testimonial.content}"
               </blockquote>
 
               {/* Author */}
-              <div className="flex items-center gap-4">
-                <img
+              <div className="flex items-center gap-3 md:gap-4">
+                <LazyImage
                   src={testimonial.image}
-                  alt={testimonial.name}
-                  className="w-12 h-12 rounded-full object-cover"
+                  alt={`Portrait of ${testimonial.name}, ${testimonial.role} at ${testimonial.company}`}
+                  className="w-10 md:w-12 h-10 md:h-12 rounded-full object-cover group-hover:scale-110 transition-transform duration-300"
                 />
                 <div>
-                  <div className="font-semibold text-foreground">{testimonial.name}</div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="font-semibold text-foreground text-sm md:text-base">{testimonial.name}</div>
+                  <div className="text-xs md:text-sm text-muted-foreground">
                     {testimonial.role} at {testimonial.company}
                   </div>
                 </div>
@@ -151,31 +135,31 @@ export const TestimonialsSection = () => {
         </div>
 
         {/* Achievements */}
-        <div className={`transition-all duration-1000 delay-600 ${
+        <div className={`transition-all duration-1000 ease-out delay-600 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}>
-          <h3 className="text-3xl font-display font-bold text-center mb-12">
+          <h3 className="text-2xl md:text-3xl font-display font-bold text-center mb-8 md:mb-12">
             Recognition & Achievements
           </h3>
           
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-4 md:gap-6">
             {achievements.map((achievement, index) => (
               <Card
                 key={achievement.id}
-                className={`p-6 bg-card/50 border-border/30 hover:border-accent/50 transition-all duration-500 ${
+                className={`p-4 md:p-6 bg-card/50 border-border/30 hover:border-accent/50 hover:shadow-glow focus-within:border-accent/50 focus-within:shadow-glow transition-all duration-500 ease-out group ${
                   isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
                 }`}
                 style={{ transitionDelay: `${(index + 3) * 150}ms` }}
               >
-                <div className="flex items-start justify-between mb-4">
-                  <h4 className="font-display font-semibold text-lg text-foreground">
+                <div className="flex items-start justify-between mb-3 md:mb-4">
+                  <h4 className="font-display font-semibold text-base md:text-lg text-foreground group-hover:text-primary transition-colors duration-300">
                     {achievement.title}
                   </h4>
-                  <span className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
+                  <span className="text-xs md:text-sm font-medium text-primary bg-primary/10 px-2 md:px-3 py-1 rounded-full whitespace-nowrap ml-2 group-hover:bg-primary/20 transition-colors duration-300">
                     {achievement.year}
                   </span>
                 </div>
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
                   {achievement.description}
                 </p>
               </Card>

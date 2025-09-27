@@ -1,26 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { LazyImage } from './LazyImage';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import profilePhoto from '@/assets/profile-photo.jpg';
 
 export const AboutSection = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  const { isVisible, elementRef } = useIntersectionObserver({ threshold: 0.2, triggerOnce: true });
 
   const HighlightedText = ({ children }: { children: string }) => (
     <span className="gradient-text font-semibold hover:scale-105 transition-transform duration-300 cursor-default">
@@ -29,32 +13,32 @@ export const AboutSection = () => {
   );
 
   return (
-    <section ref={sectionRef} className="py-32 px-6 bg-card/50">
+    <section ref={elementRef} className="py-16 md:py-32 px-4 md:px-6 bg-card/50" aria-labelledby="about-heading">
       <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-16 items-center">
+        <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center">
           {/* Profile Photo */}
-          <div className={`transition-all duration-1000 ${
+          <div className={`transition-all duration-1000 ease-out ${
             isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'
           }`}>
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-hero rounded-2xl transform rotate-3 opacity-20" />
-              <img
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-hero rounded-2xl transform rotate-3 opacity-20 group-hover:rotate-6 transition-transform duration-500" aria-hidden="true" />
+              <LazyImage
                 src={profilePhoto}
-                alt="Alex Morgan"
-                className="relative z-10 rounded-2xl shadow-card w-full max-w-md mx-auto hover:shadow-elegant transition-all duration-500 hover:scale-105"
+                alt="Professional portrait of Alex Morgan, Creative Developer and Digital Architect"
+                className="relative z-10 rounded-2xl shadow-card w-full max-w-md mx-auto hover:shadow-elegant transition-all duration-500 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
               />
             </div>
           </div>
 
           {/* Bio Content */}
-          <div className={`transition-all duration-1000 delay-300 ${
+          <div className={`transition-all duration-1000 ease-out delay-300 ${
             isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'
           }`}>
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-8 text-foreground">
+            <h2 id="about-heading" className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-6 md:mb-8 text-foreground">
               About Me
             </h2>
             
-            <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
+            <div className="space-y-4 md:space-y-6 text-base md:text-lg text-muted-foreground leading-relaxed">
               <p>
                 I'm a passionate <HighlightedText>Developer</HighlightedText> and{' '}
                 <HighlightedText>Designer</HighlightedText> with over 5 years of experience 
@@ -82,18 +66,18 @@ export const AboutSection = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-8 mt-12 pt-8 border-t border-border">
-              <div className="text-center">
-                <div className="text-3xl font-display font-bold text-primary mb-2">50+</div>
-                <div className="text-sm text-muted-foreground">Projects</div>
+            <div className="grid grid-cols-3 gap-4 md:gap-8 mt-8 md:mt-12 pt-6 md:pt-8 border-t border-border">
+              <div className="text-center group">
+                <div className="text-2xl md:text-3xl font-display font-bold text-primary mb-1 md:mb-2 group-hover:scale-110 transition-transform duration-300">50+</div>
+                <div className="text-xs md:text-sm text-muted-foreground">Projects</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-display font-bold text-accent mb-2">5+</div>
-                <div className="text-sm text-muted-foreground">Years</div>
+              <div className="text-center group">
+                <div className="text-2xl md:text-3xl font-display font-bold text-accent mb-1 md:mb-2 group-hover:scale-110 transition-transform duration-300">5+</div>
+                <div className="text-xs md:text-sm text-muted-foreground">Years</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-display font-bold text-primary mb-2">20+</div>
-                <div className="text-sm text-muted-foreground">Clients</div>
+              <div className="text-center group">
+                <div className="text-2xl md:text-3xl font-display font-bold text-primary mb-1 md:mb-2 group-hover:scale-110 transition-transform duration-300">20+</div>
+                <div className="text-xs md:text-sm text-muted-foreground">Clients</div>
               </div>
             </div>
           </div>
