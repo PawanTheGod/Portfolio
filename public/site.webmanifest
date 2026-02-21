@@ -1,0 +1,16 @@
+{
+  "name": "Pawan Ghule Portfolio",
+  "short_name": "Pawan Portfolio",
+  "description": "Portfolio of Pawan Ghule - Full-Stack Developer",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe6",
+  "theme_color": "#f6efe6",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

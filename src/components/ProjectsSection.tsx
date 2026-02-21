@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LazyImage } from './LazyImage';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
-import { ExternalLink, Github } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, Sparkles } from 'lucide-react';
 
 interface Project {
   id: string;
@@ -11,66 +11,85 @@ interface Project {
   description: string;
   tags: string[];
   image: string;
-  liveUrl?: string;
-  githubUrl?: string;
+  status: 'Live' | 'Case Study' | 'In Progress';
   featured: boolean;
+  liveUrl?: string;
+  repoUrl?: string;
 }
 
 const projects: Project[] = [
   {
-    id: '1',
-    title: 'E-Commerce Platform',
-    description: 'A modern, responsive e-commerce platform built with React, TypeScript, and Stripe integration. Features include real-time inventory, advanced search, and seamless checkout.',
-    tags: ['React', 'TypeScript', 'Stripe', 'Tailwind'],
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop',
-    liveUrl: 'https://example.com',
-    githubUrl: 'https://github.com',
+    id: '0',
+    title: 'ProjexWorks (Startup)',
+    description:
+      'Startup platform at projexworks.in. Production setup uses Hostinger domain management with backend services deployed on Render.',
+    tags: ['Startup', 'Render', 'Hostinger', 'Production'],
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop',
+    status: 'Live',
     featured: true,
+    liveUrl: 'https://projexworks.in/',
+  },
+  {
+    id: '1',
+    title: 'Agent-Based AI Nurse',
+    description:
+      'React + TypeScript healthcare platform for patient monitoring, realtime chat, and alert-driven visibility layers for medical workflows.',
+    tags: ['React', 'TypeScript', 'Firebase', 'Healthcare'],
+    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&h=800&fit=crop',
+    status: 'In Progress',
+    featured: true,
+    repoUrl: 'https://github.com/PawanTheGod/AiNurseUi',
   },
   {
     id: '2',
-    title: 'AI-Powered Analytics Dashboard',
-    description: 'Interactive dashboard with real-time data visualization, predictive analytics, and customizable reports. Built with modern web technologies and AI integration.',
-    tags: ['React', 'D3.js', 'Python', 'AI/ML'],
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop',
-    liveUrl: 'https://example.com',
-    githubUrl: 'https://github.com',
+    title: 'Multi-Personality Multilingual AI Chatbot',
+    description:
+      'Generative AI chatbot supporting personality-driven interactions and multilingual context switching for richer conversational experiences.',
+    tags: ['GenAI', 'Python', 'NLP', 'Prompt Design'],
+    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=800&fit=crop',
+    status: 'Case Study',
     featured: true,
+    liveUrl: 'https://chatllmbypawan.vercel.app/',
   },
   {
     id: '3',
-    title: 'Brand Identity System',
-    description: 'Complete brand identity redesign including logo, color palette, typography, and digital assets. Modern, minimalist approach with strong visual impact.',
-    tags: ['Branding', 'UI/UX', 'Figma', 'Adobe Creative Suite'],
-    image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=600&fit=crop',
+    title: 'Emotion-Based Music Recommender',
+    description:
+      'System that detects facial emotion and maps music recommendations in Hindi and English through AI-based classification logic.',
+    tags: ['TensorFlow', 'Computer Vision', 'Spotify', 'Python'],
+    image: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&h=800&fit=crop',
+    status: 'Case Study',
     featured: false,
   },
   {
     id: '4',
-    title: 'Mobile Fitness App',
-    description: 'Cross-platform mobile app with workout tracking, social features, and personalized training plans. Built with React Native and Firebase.',
-    tags: ['React Native', 'Firebase', 'Mobile', 'Health Tech'],
-    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop',
-    liveUrl: 'https://example.com',
+    title: 'IoT Smart Monitoring System',
+    description:
+      'End-to-end monitoring architecture for sensor data capture, live dashboards, and practical alerting workflows.',
+    tags: ['IoT', 'Dashboards', 'Realtime Data', 'Analytics'],
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=800&fit=crop',
+    status: 'Case Study',
     featured: false,
   },
   {
     id: '5',
-    title: 'Interactive Portfolio',
-    description: 'Award-winning portfolio website with advanced animations, 3D elements, and immersive storytelling. Showcases creative and technical capabilities.',
-    tags: ['Three.js', 'GSAP', 'WebGL', 'Creative Coding'],
-    image: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=800&h=600&fit=crop',
-    liveUrl: 'https://example.com',
-    githubUrl: 'https://github.com',
-    featured: true,
+    title: 'VibeCheckArena Event Platform',
+    description:
+      'ACM event web platform optimized for accessibility, cleaner UX, and better engagement across chapter activities.',
+    tags: ['React', 'Accessibility', 'UI Engineering'],
+    image: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&h=800&fit=crop',
+    status: 'Live',
+    featured: false,
+    liveUrl: 'https://vibecheckbyacm.vercel.app/',
   },
   {
     id: '6',
-    title: 'SaaS Platform',
-    description: 'Full-stack SaaS application with user management, subscription billing, and comprehensive admin dashboard. Scalable architecture with modern tech stack.',
-    tags: ['Next.js', 'PostgreSQL', 'Stripe', 'AWS'],
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop',
-    liveUrl: 'https://example.com',
+    title: 'FPS Shooting Browser Game',
+    description:
+      'Browser FPS prototype built with optimized JavaScript gameplay loops and responsive controls.',
+    tags: ['JavaScript', 'Game Loop', 'Performance'],
+    image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&h=800&fit=crop',
+    status: 'Case Study',
     featured: false,
   },
 ];
@@ -79,152 +98,158 @@ export const ProjectsSection = () => {
   const { isVisible, elementRef } = useIntersectionObserver({ threshold: 0.1, triggerOnce: true });
   const [hoveredProject, setHoveredProject] = useState<string | null>(null);
 
-  const featuredProjects = projects.filter(p => p.featured);
-  const otherProjects = projects.filter(p => !p.featured);
+  const featuredProjects = projects.filter((p) => p.featured);
+  const otherProjects = projects.filter((p) => !p.featured);
 
   return (
-    <section id="projects" ref={elementRef} className="py-16 md:py-32 px-4 md:px-6" aria-labelledby="projects-heading">
+    <section id="projects" ref={elementRef} className="py-20 md:py-28 px-4 md:px-8" aria-labelledby="projects-heading">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className={`text-center mb-12 md:mb-20 transition-all duration-1000 ease-out ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}>
-          <h2 id="projects-heading" className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-4 md:mb-6 gradient-text">
-            Featured Work
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            A selection of projects that showcase my expertise in design, development, 
-            and creative problem-solving.
-          </p>
+        <div
+          className={`mb-12 md:mb-16 transition-all duration-700 ${
+            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
+          <p className="section-eyebrow mb-4">Selected Work</p>
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+            <h2 id="projects-heading" className="section-title max-w-3xl">
+              Portfolio systems with <span className="gradient-text">real implementation depth</span>
+            </h2>
+            <p className="max-w-xl text-muted-foreground text-base md:text-lg">
+              Each project combines strong UI thinking with backend reliability and measurable product goals.
+            </p>
+          </div>
         </div>
 
-        {/* Featured Projects Grid */}
-        <div className="grid lg:grid-cols-2 gap-6 md:gap-8 mb-12 md:mb-16">
+        <div className="grid lg:grid-cols-2 gap-6 md:gap-8 mb-10 md:mb-12">
           {featuredProjects.map((project, index) => (
             <Card
               key={project.id}
-              className={`interactive-card group relative overflow-hidden bg-card border-border/50 hover:border-primary/50 transition-all duration-500 ease-out focus-within:border-primary/50 focus-within:shadow-glow ${
+              className={`interactive-card surface-card overflow-hidden transition-all duration-700 ${
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
-              style={{ transitionDelay: `${index * 200}ms` }}
+              style={{ transitionDelay: `${index * 180}ms` }}
               onMouseEnter={() => setHoveredProject(project.id)}
               onMouseLeave={() => setHoveredProject(null)}
-              role="article"
-              aria-label={`Project: ${project.title}`}
             >
-              {/* Project Image */}
-              <div className="relative h-48 md:h-64 overflow-hidden">
+              <div className="relative h-64 md:h-72 overflow-hidden">
                 <LazyImage
                   src={project.image}
-                  alt={`Screenshot of ${project.title} project showcasing ${project.description.split('.')[0].toLowerCase()}`}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                  alt={project.title}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                
-                {/* Hover Actions */}
-                <div className={`absolute inset-0 flex items-center justify-center gap-4 transition-all duration-500 ease-out ${
-                  hoveredProject === project.id ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-                }`}>
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-primary text-primary-foreground p-3 rounded-full hover:bg-primary/90 hover:scale-110 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-                      aria-label={`View live ${project.title} project`}
-                    >
-                      <ExternalLink className="h-5 w-5" aria-hidden="true" />
-                    </a>
-                  )}
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-secondary text-secondary-foreground p-3 rounded-full hover:bg-secondary/90 hover:scale-110 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-background"
-                      aria-label={`View ${project.title} source code on GitHub`}
-                    >
-                      <Github className="h-5 w-5" aria-hidden="true" />
-                    </a>
-                  )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/5 to-transparent" />
+                <div className="absolute top-4 left-4 rounded-full morph-island bg-black/45 text-white text-xs px-3 py-1">
+                  {project.status}
+                </div>
+                <div
+                  className={`absolute bottom-4 right-4 rounded-full bg-white text-black p-2 transition-all duration-300 ${
+                    hoveredProject === project.id ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+                  }`}
+                >
+                  <ArrowUpRight className="h-4 w-4" />
                 </div>
               </div>
 
-              {/* Project Content */}
-              <div className="p-4 md:p-6">
-                <h3 className="text-xl md:text-2xl font-display font-bold mb-2 md:mb-3 text-foreground group-hover:text-primary transition-colors duration-300">
-                  {project.title}
-                </h3>
-                <p className="text-sm md:text-base text-muted-foreground mb-3 md:mb-4 leading-relaxed">
-                  {project.description}
-                </p>
-                
-                {/* Tags */}
+              <div className="p-5 md:p-6">
+                <h3 className="text-2xl font-display font-bold mb-3">{project.title}</h3>
+                <p className="text-muted-foreground mb-4 leading-relaxed">{project.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {project.tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="bg-secondary/50 text-secondary-foreground hover:bg-primary hover:text-primary-foreground hover:scale-105 transition-all duration-300 text-xs md:text-sm"
-                    >
+                    <Badge key={tag} variant="secondary" className="morph-island-soft bg-secondary/65 text-secondary-foreground">
                       {tag}
                     </Badge>
                   ))}
                 </div>
+                {(project.liveUrl || project.repoUrl) && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/80 morph-island bg-background/70 px-3 py-1.5 text-xs hover:bg-secondary transition-colors"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        View Live
+                      </a>
+                    )}
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/80 morph-island bg-background/70 px-3 py-1.5 text-xs hover:bg-secondary transition-colors"
+                      >
+                        <Github className="h-3.5 w-3.5" />
+                        View Repo
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </Card>
           ))}
         </div>
 
-        {/* Other Projects */}
-        <div className={`transition-all duration-1000 ease-out delay-500 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}>
-          <h3 className="text-2xl md:text-3xl font-display font-bold mb-6 md:mb-8 text-center">
-            More Projects
-          </h3>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {otherProjects.map((project, index) => (
-              <Card
-                key={project.id}
-                className={`interactive-card group relative overflow-hidden bg-card/50 border-border/30 hover:border-accent/50 transition-all duration-500 ${
-                  isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-                }`}
-                style={{ transitionDelay: `${(index + featuredProjects.length) * 100}ms` }}
-              >
-                <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
+        <div className="mb-4">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/80 morph-island bg-background/75 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            Personal Projects
+          </span>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          {otherProjects.map((project, index) => (
+            <Card
+              key={project.id}
+              className={`surface-card hover-float-soft p-4 md:p-5 transition-all duration-500 ${
+                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+              style={{ transitionDelay: `${(index + 2) * 90}ms` }}
+            >
+              <div className="flex items-start justify-between gap-3 mb-2">
+                <h4 className="text-lg md:text-xl font-display font-semibold">{project.title}</h4>
+                <span className="text-xs rounded-full morph-island bg-primary/10 text-primary px-2 py-1 whitespace-nowrap flex items-center gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  {project.status}
+                </span>
+              </div>
+              <p className="text-sm md:text-base text-muted-foreground mb-4">{project.description}</p>
+              <div className="flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} variant="outline" className="morph-island-soft border-border/80">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+              {(project.liveUrl || project.repoUrl) && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border/80 morph-island bg-background/70 px-3 py-1.5 text-xs hover:bg-secondary transition-colors"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      View Live
+                    </a>
+                  )}
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border/80 morph-island bg-background/70 px-3 py-1.5 text-xs hover:bg-secondary transition-colors"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      View Repo
+                    </a>
+                  )}
                 </div>
-                
-                <div className="p-4">
-                  <h4 className="text-lg font-display font-semibold mb-2 text-foreground">
-                    {project.title}
-                  </h4>
-                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                    {project.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-1">
-                    {project.tags.slice(0, 3).map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="outline"
-                        className="text-xs border-border/50"
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
+              )}
+            </Card>
+          ))}
         </div>
       </div>
     </section>

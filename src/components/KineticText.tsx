@@ -4,9 +4,10 @@ interface KineticTextProps {
   text: string;
   className?: string;
   delay?: number;
+  highlightFirstLetter?: boolean;
 }
 
-export const KineticText = ({ text, className = '', delay = 0 }: KineticTextProps) => {
+export const KineticText = ({ text, className = '', delay = 0, highlightFirstLetter = false }: KineticTextProps) => {
   const [animatedLetters, setAnimatedLetters] = useState<boolean[]>([]);
 
   useEffect(() => {
@@ -35,9 +36,10 @@ export const KineticText = ({ text, className = '', delay = 0 }: KineticTextProp
       {text.split('').map((letter, index) => (
         <span
           key={index}
+          id={highlightFirstLetter && index === 0 ? 'highlight-letter' : undefined}
           className={`kinetic-letter inline-block transition-all duration-700 ${
-            animatedLetters[index] 
-              ? 'opacity-100 translate-y-0' 
+            animatedLetters[index]
+              ? 'opacity-100 translate-y-0'
               : 'opacity-0 translate-y-8'
           }`}
           style={{

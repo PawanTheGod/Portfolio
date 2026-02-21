@@ -1,170 +1,160 @@
-import { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
-import { LazyImage } from './LazyImage';
+import { BadgeCheck, BriefcaseBusiness, ExternalLink, GraduationCap, Linkedin } from 'lucide-react';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
-import { Star, Quote } from 'lucide-react';
 
-interface Testimonial {
-  id: string;
-  name: string;
-  role: string;
-  company: string;
-  content: string;
-  rating: number;
-  image: string;
-}
-
-const testimonials: Testimonial[] = [
+const milestones = [
   {
     id: '1',
-    name: 'Sarah Chen',
-    role: 'Product Manager',
-    company: 'TechFlow Inc.',
-    content: 'Alex transformed our vision into a stunning, functional platform that exceeded all expectations. His attention to detail and creative problem-solving skills are unmatched.',
-    rating: 5,
-    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop&crop=face'
+    title: 'Web Developer',
+    org: 'RSCOE ACM Student Chapter',
+    period: 'Aug 2025 - Present',
+    detail: 'Built and maintained event platforms with better accessibility and stronger participant engagement.',
+    icon: BriefcaseBusiness,
+    url: 'https://vibecheckbyacm.vercel.app/',
   },
   {
     id: '2',
-    name: 'Marcus Rodriguez',
-    role: 'CEO',
-    company: 'Innovate Solutions',
-    content: 'Working with Alex was a game-changer for our startup. He delivered a beautiful, scalable solution that helped us secure our Series A funding.',
-    rating: 5,
-    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face'
+    title: 'Project Intern',
+    org: 'Sunandainfotech Pvt. Ltd',
+    period: 'Apr 2023 - Jun 2023',
+    detail: 'Delivered 3 full-stack apps with Django/Flask and reduced delivery timeline by 20%.',
+    icon: BriefcaseBusiness,
   },
   {
     id: '3',
-    name: 'Emily Watson',
-    role: 'Design Director',
-    company: 'Creative Labs',
-    content: 'Alex has an incredible ability to bridge design and development. His work is not just technically excellent but visually stunning and user-focused.',
-    rating: 5,
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face'
-  }
+    title: 'Training & Placement Coordinator',
+    org: 'JSPM RSCOE (SP & IR)',
+    period: 'Dec 2025 - Present',
+    detail: 'Driving student-industry alignment through internships, training planning, and placement workflows.',
+    icon: GraduationCap,
+  },
 ];
 
-const achievements = [
+const certifications = [
   {
-    id: '1',
-    title: 'Awwwards Site of the Day',
-    description: 'Interactive portfolio website recognized for excellence in design and development',
-    year: '2024'
+    name: 'Microsoft Certified: Azure Fundamentals',
+    url: 'https://www.credly.com/badges/4c054975-9da3-478b-98e3-7ee26ca6c5c3/linked_in_profile',
   },
   {
-    id: '2',
-    title: 'CSS Design Awards',
-    description: 'Multiple wins for innovative web design and user experience',
-    year: '2023'
+    name: 'Oracle Cloud Infrastructure AI Foundations Associate',
+    url: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=7EE56971174D4B49FB282998790C51005EB344FE9CE15B701ACCC5573730FA1A',
   },
   {
-    id: '3',
-    title: 'Developer Conference Speaker',
-    description: 'Keynote presentations on modern web development and creative coding',
-    year: '2023'
+    name: 'Oracle Cloud Infrastructure Foundations Associate',
+    url: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=404B4C9D8153555773D4BBE5877F4DA126FC44C4BAEB11721B304F0F78DBBD19',
   },
   {
-    id: '4',
-    title: 'Open Source Contributor',
-    description: 'Active contributor to popular React and design system libraries',
-    year: 'Ongoing'
-  }
+    name: 'AWS Solutions Architecture Job Simulation',
+    url: 'https://www.theforage.com/completion-certificates/pmnMSL4QiQ9JCgE3W/kkE9HyeNcw6rwCRGw_pmnMSL4QiQ9JCgE3W_69y3QLzqTBHErhRkz_1758487149607_completion_certificate.pdf',
+  },
+  {
+    name: 'Generative AI Content Creation',
+    url: 'https://www.coursera.org/account/accomplishments/verify/C5B4GZZAFHUK',
+  },
+  {
+    name: 'Automation Testing using Selenium WebDriver',
+    url: 'https://drive.google.com/file/d/1mJWxoI9N04snLyyrS5-PKC9yPOJImHUt/view',
+  },
 ];
 
 export const TestimonialsSection = () => {
   const { isVisible, elementRef } = useIntersectionObserver({ threshold: 0.1, triggerOnce: true });
 
   return (
-    <section ref={elementRef} className="py-16 md:py-32 px-4 md:px-6" aria-labelledby="testimonials-heading">
+    <section id="highlights" ref={elementRef} className="py-20 md:py-28 px-4 md:px-8" aria-labelledby="highlights-heading">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className={`text-center mb-12 md:mb-20 transition-all duration-1000 ease-out ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}>
-          <h2 id="testimonials-heading" className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-4 md:mb-6 gradient-text">
-            What People Say
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Trusted by startups, agencies, and enterprises to deliver exceptional digital experiences
-          </p>
-        </div>
-
-        {/* Testimonials Grid */}
-        <div className="grid lg:grid-cols-3 gap-6 md:gap-8 mb-12 md:mb-20">
-          {testimonials.map((testimonial, index) => (
-            <Card
-              key={testimonial.id}
-              className={`relative p-6 md:p-8 bg-card border-border/50 hover:border-primary/50 hover:shadow-glow focus-within:border-primary/50 focus-within:shadow-glow transition-all duration-700 ease-out group ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
-              style={{ transitionDelay: `${index * 200}ms` }}
+        <div
+          className={`mb-12 md:mb-16 transition-all duration-700 ${
+            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
+          <p className="section-eyebrow mb-4">Proof of Work</p>
+          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4">
+            <h2 id="highlights-heading" className="section-title">
+              Career timeline and <span className="gradient-text">validated credentials</span>
+            </h2>
+            <a
+              href="https://linkedin.com/in/pawanghule19"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-border/80 morph-island bg-background/70 px-3 py-1.5 text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors"
             >
-              {/* Quote Icon */}
-              <div className="absolute top-4 md:top-6 right-4 md:right-6 opacity-20 group-hover:opacity-30 transition-opacity duration-300">
-                <Quote className="h-6 md:h-8 w-6 md:w-8 text-primary" aria-hidden="true" />
-              </div>
-
-              {/* Rating */}
-              <div className="flex items-center gap-1 mb-4 md:mb-6" role="img" aria-label={`${testimonial.rating} out of 5 stars`}>
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="h-3 md:h-4 w-3 md:w-4 fill-primary text-primary group-hover:scale-110 transition-transform duration-300" style={{ transitionDelay: `${i * 50}ms` }} />
-                ))}
-              </div>
-
-              {/* Content */}
-              <blockquote className="text-foreground text-base md:text-lg leading-relaxed mb-4 md:mb-6 font-medium">
-                "{testimonial.content}"
-              </blockquote>
-
-              {/* Author */}
-              <div className="flex items-center gap-3 md:gap-4">
-                <LazyImage
-                  src={testimonial.image}
-                  alt={`Portrait of ${testimonial.name}, ${testimonial.role} at ${testimonial.company}`}
-                  className="w-10 md:w-12 h-10 md:h-12 rounded-full object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                <div>
-                  <div className="font-semibold text-foreground text-sm md:text-base">{testimonial.name}</div>
-                  <div className="text-xs md:text-sm text-muted-foreground">
-                    {testimonial.role} at {testimonial.company}
-                  </div>
-                </div>
-              </div>
-            </Card>
-          ))}
+              <Linkedin className="h-4 w-4" /> See profile on LinkedIn
+            </a>
+          </div>
         </div>
 
-        {/* Achievements */}
-        <div className={`transition-all duration-1000 ease-out delay-600 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}>
-          <h3 className="text-2xl md:text-3xl font-display font-bold text-center mb-8 md:mb-12">
-            Recognition & Achievements
-          </h3>
-          
-          <div className="grid md:grid-cols-2 gap-4 md:gap-6">
-            {achievements.map((achievement, index) => (
-              <Card
-                key={achievement.id}
-                className={`p-4 md:p-6 bg-card/50 border-border/30 hover:border-accent/50 hover:shadow-glow focus-within:border-accent/50 focus-within:shadow-glow transition-all duration-500 ease-out group ${
-                  isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
-                }`}
-                style={{ transitionDelay: `${(index + 3) * 150}ms` }}
-              >
-                <div className="flex items-start justify-between mb-3 md:mb-4">
-                  <h4 className="font-display font-semibold text-base md:text-lg text-foreground group-hover:text-primary transition-colors duration-300">
-                    {achievement.title}
-                  </h4>
-                  <span className="text-xs md:text-sm font-medium text-primary bg-primary/10 px-2 md:px-3 py-1 rounded-full whitespace-nowrap ml-2 group-hover:bg-primary/20 transition-colors duration-300">
-                    {achievement.year}
-                  </span>
-                </div>
-                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                  {achievement.description}
-                </p>
-              </Card>
-            ))}
+        <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 md:gap-8">
+          <div className="space-y-4">
+            {milestones.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <Card
+                  key={item.id}
+                  className={`surface-card hover-float-soft p-5 md:p-6 transition-all duration-700 ${
+                    isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
+                  }`}
+                  style={{ transitionDelay: `${index * 140}ms` }}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground mb-1">{item.period}</p>
+                      {item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex items-center gap-1.5 mb-2 hover:text-primary transition-colors"
+                          aria-label={`Open ${item.org} project website`}
+                        >
+                          <span className="text-left">
+                            <span className="block text-lg md:text-xl font-display font-semibold text-foreground group-hover:text-primary transition-colors">
+                              {item.title}
+                            </span>
+                            <span className="block text-sm text-primary">{item.org}</span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 text-primary/80 group-hover:text-primary shrink-0 mt-0.5" />
+                        </a>
+                      ) : (
+                        <>
+                          <h3 className="text-lg md:text-xl font-display font-semibold text-foreground">{item.title}</h3>
+                          <p className="text-sm text-primary mb-2">{item.org}</p>
+                        </>
+                      )}
+                      <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{item.detail}</p>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
+
+          <Card
+            className={`surface-card hover-float-soft p-5 md:p-6 transition-all duration-700 delay-300 ${
+              isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
+            }`}
+          >
+            <h3 className="text-xl md:text-2xl font-display font-bold mb-4">Certifications</h3>
+            <div className="space-y-3">
+              {certifications.map((item) => (
+                <div key={item.name} className="rounded-xl border border-border/70 morph-island-soft bg-background/70 px-4 py-3 text-sm md:text-base flex items-start gap-2">
+                  <BadgeCheck className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground/90 hover:text-primary transition-colors inline-flex items-start gap-1.5"
+                  >
+                    <span>{item.name}</span>
+                    <ExternalLink className="h-3.5 w-3.5 mt-1 shrink-0" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
       </div>
     </section>
